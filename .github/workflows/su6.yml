@@ -5,13 +5,25 @@ on:
       - master
 jobs:
   check:
-    name: Check with `su6 all`
+    name: Check with `su6 all` (python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13', '3.14']
+        experimental: [false]
+        include:
+          # newest python: run it, but do not let it block the workflow
+          - python-version: '3.15'
+            experimental: true
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: '3.11'
-          cache: 'pip' # caching pip dependencies
-      - run: pip install su6[all] .[dev]
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - run: uv pip install "su6[all]" ".[dev]"
       - run: su6 all --coverage 100 --no-stop-after-first-failure
