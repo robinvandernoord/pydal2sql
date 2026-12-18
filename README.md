@@ -3,9 +3,9 @@
 
 [![PyPI - Version](https://img.shields.io/pypi/v/pydal2sql.svg)](https://pypi.org/project/pydal2sql)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pydal2sql.svg)](https://pypi.org/project/pydal2sql)  
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)  
-[![su6 checks](https://github.com/robinvandernoord/pydal2sql/actions/workflows/su6.yml/badge.svg?branch=development)](https://github.com/robinvandernoord/pydal2sql/actions)
+[![checks](https://github.com/robinvandernoord/pydal2sql/actions/workflows/checks.yml/badge.svg?branch=development)](https://github.com/robinvandernoord/pydal2sql/actions)
 ![coverage.svg](coverage.svg)
 
 -----
@@ -167,7 +167,8 @@ person_initial = db.define_table(
 
 print(
     generate_sql(
-        db.person, db_type="psql"  # or sqlite, or mysql; Optional with fallback to currently using database type.
+        db.person,
+        db_type="psql",  # or sqlite, or mysql; Optional with fallback to currently using database type.
     )
 )
 ```
@@ -192,14 +193,10 @@ person_new = db.define_table(
         "text",
     ),
     Field("birthday", "datetime"),
-    redefine=True
+    redefine=True,
 )
 
-generate_sql(
-    person_initial,
-    person_new,
-    db_type="psql"
-)
+generate_sql(person_initial, person_new, db_type="psql")
 ```
 
 ```sql

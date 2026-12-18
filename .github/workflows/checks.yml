@@ -5,7 +5,7 @@ on:
       - master
 jobs:
   check:
-    name: Check with `su6 all` (python ${{ matrix.python-version }})
+    name: Lint and test (python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.experimental }}
     strategy:
@@ -25,5 +25,7 @@ jobs:
           activate-environment: true
           enable-cache: true
           cache-dependency-glob: pyproject.toml
-      - run: uv pip install "su6[all]" ".[dev]"
-      - run: su6 all --coverage 100 --no-stop-after-first-failure
+      - run: uv pip install ".[dev]"
+      - run: ruff format --check .
+      - run: edwh lint --output ci
+      - run: pytest --cov=pydal2sql --cov-fail-under=100

@@ -32,7 +32,7 @@ def test_verbosity():
     assert Verbosity.normal <= Verbosity.debug
 
     with pytest.raises(TypeError):
-        assert Verbosity.normal == TypeError
+        assert Verbosity.normal == TypeError  # noqa: E721  # comparing to a type should raise
 
 
 def test_get_pydal2sql_config():
@@ -43,4 +43,4 @@ def test_get_pydal2sql_config():
 
     config = get_pydal2sql_config(str(pytest_examples / "some_config.toml"), verbosity=Verbosity.debug)
 
-    assert config.magic == True
+    assert config.magic is True

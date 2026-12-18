@@ -4,13 +4,12 @@ Create the Typer cli.
 
 import sys
 import typing
-from typing import Optional
+from typing import Never, Optional
 
 import typer
 from configuraptor import Singleton
 from pydal2sql_core.cli_support import core_alter, core_create, core_stub
 from rich import print  # noqa: A004
-from typing_extensions import Never
 
 from .__about__ import __version__
 from .typer_support import (
@@ -214,8 +213,8 @@ def version_callback() -> Never:
 @app.callback(invoke_without_command=True)
 def main(
     _: typer.Context,
-    config: str = None,
-    verbosity: Verbosity = None,
+    config: str | None = None,
+    verbosity: Verbosity | None = None,
     # stops the program:
     show_config: bool = False,
     version: bool = False,

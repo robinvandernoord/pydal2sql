@@ -6,8 +6,9 @@ import contextlib
 import functools
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Never
+from typing import Any, Never, TypeAlias
 
 import dotenv
 import rich
@@ -26,14 +27,6 @@ from pydal2sql_core.state import (
     create_enum_from_literal,
     get_pydal2sql_config,
     state,
-)
-from su6 import find_project_root
-from su6.core import (
-    EXIT_CODE_ERROR,
-    EXIT_CODE_SUCCESS,
-    T_Command,
-    T_Inner_Wrapper,
-    T_Outer_Wrapper,
 )
 
 __all__ = [
@@ -55,6 +48,32 @@ __all__ = [
     "with_exit_code",
 ]
 
+EXIT_CODE_SUCCESS = 0
+EXIT_CODE_ERROR = 1
+
+T_Command_Return = bool | int | None
+# any @app.command() method: anything as input, bool or int as output
+T_Command: TypeAlias = Callable[..., T_Command_Return]
+# calls a T_Command with the same (kw)args and handles its output
+T_Inner_Wrapper: TypeAlias = Callable[..., int | None]
+# takes the T_Command and returns the inner wrapper
+T_Outer_Wrapper: TypeAlias = Callable[[T_Command], T_Inner_Wrapper]
+
+PROJECT_ROOT_MARKERS = (".git", ".hg", "pyproject.toml")
+
+
+def find_project_root(start: Path | None = None) -> Path:
+    """
+    Return the closest parent directory (including `start` itself) that contains .git, .hg or pyproject.toml.
+
+    Falls back to `start` (default: the current working directory) when no marker is found.
+    """
+    start = (start or Path.cwd()).resolve()
+    for directory in (start, *start.parents):
+        if any((directory / marker).exists() for marker in PROJECT_ROOT_MARKERS):
+            return directory
+    return start
+
 
 def with_exit_code(hide_tb: bool = True) -> T_Outer_Wrapper:
     """
@@ -68,8 +87,6 @@ def with_exit_code(hide_tb: bool = True) -> T_Outer_Wrapper:
 
     When calling a command from a different command, _suppress=True can be added to not raise an Exit exception.
 
-    See Also:
-        github.com:trialandsuccess/su6-checker
     """
 
     def outer_wrapper(func: T_Command) -> T_Inner_Wrapper:
@@ -101,10 +118,7 @@ def with_exit_code(hide_tb: bool = True) -> T_Outer_Wrapper:
 
 
 def _is_debug() -> bool:  # pragma: no cover
-    folder, _ = find_project_root((os.getcwd(),))
-    if not folder:
-        folder = Path(os.getcwd())
-    dotenv.load_dotenv(folder / ".env")
+    dotenv.load_dotenv(find_project_root() / ".env")
 
     return os.getenv("IS_DEBUG") == "1"
 
